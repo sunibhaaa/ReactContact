@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import "./App.css";
 
 function App() {
@@ -8,7 +8,17 @@ function App() {
     const savedContacts = localStorage.getItem("contacts");
 
     if (savedContacts) {
-      return JSON.parse(savedContacts);
+
+      try {
+
+        return JSON.parse(savedContacts);
+
+      } catch (error) {
+
+        console.log("Error reading saved contacts:", error);
+
+        return [];
+      }
     }
 
     return [];
@@ -21,6 +31,16 @@ function App() {
   const [email, setEmail] = useState("");
 
   const [error, setError] = useState("");
+
+
+  useEffect(() => {
+
+    localStorage.setItem(
+      "contacts",
+      JSON.stringify(contacts)
+    );
+
+  }, [contacts]);
 
 
   function handleSubmit(event) {
@@ -68,11 +88,6 @@ function App() {
     setContacts(updatedContacts);
 
 
-    localStorage.setItem(
-      "contacts",
-      JSON.stringify(updatedContacts)
-    );
-
     console.log(updatedContacts);
 
     setFirstName("");
@@ -85,11 +100,9 @@ function App() {
   return (
     <div className="container">
 
-
       <div className="form-container">
 
         <h1>Contact Book</h1>
-
 
         <div className="photo">
 
