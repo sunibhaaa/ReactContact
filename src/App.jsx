@@ -1,28 +1,16 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { useContacts } from "./hooks/useContacts";
+import ContactForm from "./components/ContactForm";
 import "./App.css";
 
 function App() {
 
-  const [contacts, setContacts] = useState(() => {
-
-    const savedContacts = localStorage.getItem("contacts");
-
-    if (savedContacts) {
-
-      try {
-
-        return JSON.parse(savedContacts);
-
-      } catch (error) {
-
-        console.log("Error reading saved contacts:", error);
-
-        return [];
-      }
-    }
-
-    return [];
-  });
+  const {
+    contacts,
+    addContact,
+    updateContact,
+    deleteContact
+  } = useContacts();
 
 
   const [firstName, setFirstName] = useState("");
@@ -32,15 +20,7 @@ function App() {
 
   const [error, setError] = useState("");
 
-
-  useEffect(() => {
-
-    localStorage.setItem(
-      "contacts",
-      JSON.stringify(contacts)
-    );
-
-  }, [contacts]);
+  const [editingId, setEditingId] = useState(null);
 
 
   function handleSubmit(event) {
@@ -72,118 +52,69 @@ function App() {
     setError("");
 
 
-    const newContact = {
-      id: Date.now(),
+    const contactData = {
       firstName: firstName,
       lastName: lastName,
       phone: phone,
       email: email
     };
 
-    const updatedContacts = [
-      ...contacts,
-      newContact
-    ];
 
-    setContacts(updatedContacts);
+    if (editingId) {
 
+      updateContact(editingId, contactData);
 
-    console.log(updatedContacts);
+    } else {
+
+      addContact(contactData);
+
+    }
+
 
     setFirstName("");
     setLastName("");
     setPhone("");
     setEmail("");
+    setEditingId(null);
+  }
+
+
+  function handleEdit(contact) {
+
+    setFirstName(contact.firstName);
+    setLastName(contact.lastName);
+    setPhone(contact.phone);
+    setEmail(contact.email);
+
+    setEditingId(contact.id);
+
+  }
+
+
+  function handleDelete(id) {
+
+    deleteContact(id);
+
   }
 
 
   return (
     <div className="container">
 
-      <div className="form-container">
-
-        <h1>Contact Book</h1>
-
-        <div className="photo">
-
-          <div className="avatar">
-            <img
-              src="/images/user.png"
-              className="profile-icon"
-              alt="User profile" />
-          </div>
-
-        </div>
-
-
-        <form onSubmit={handleSubmit}>
-
-          <label>First Name</label>
-          <input
-            type="text"
-            placeholder="Enter first name"
-            value={firstName}
-            onChange={(event) => {
-
-              setFirstName(event.target.value);
-              setError("");
-            }} />
-
-
-          <label>Last Name</label>
-          <input
-            type="text"
-            placeholder="Enter last name"
-            value={lastName}
-            onChange={(event) => {
-
-              setLastName(event.target.value);
-              setError("");
-            }} />
-
-
-          <label>Phone</label>
-          <input
-            type="text"
-            placeholder="Enter phone number"
-            value={phone}
-            onChange={(event) => {
-
-              setPhone(event.target.value);
-              setError("");
-            }} />
-
-
-          <label>Email</label>
-
-          <input
-            type="email"
-            placeholder="Enter email"
-            value={email}
-            onChange={(event) => {
-
-              setEmail(event.target.value);
-              setError("");
-            }} />
-
-
-          {error && (
-            <p className="error-message">
-              {error}
-            </p>
-          )}
-
-
-          <button
-            className="save-btn"
-            type="submit">
-            Add Contact
-          </button>
-
-
-        </form>
-
-      </div>
+      <ContactForm
+        firstName={firstName}
+        setFirstName={setFirstName}
+        lastName={lastName}
+        setLastName={setLastName}
+        phone={phone}
+        setPhone={setPhone}
+        email={email}
+        setEmail={setEmail}
+        error={error}
+        setError={setError}
+        handleSubmit={handleSubmit}
+        editingId={editingId}
+      />
 
 
       <div className="saved">
@@ -204,14 +135,37 @@ function App() {
               key={contact.id}>
 
               <div className="contact-info">
+
                 <h3>
                   {contact.firstName} {contact.lastName}
                 </h3>
+
                 <p>{contact.phone}</p>
+
                 <p>{contact.email}</p>
+
+              </div>
+
+
+              <div className="contact-buttons">
+
+                <button
+                  className="edit-btn"
+                  onClick={() => handleEdit(contact)}>
+                  Edit
+                </button>
+
+
+                <button
+                  className="delete-btn"
+                  onClick={() => handleDelete(contact.id)}>
+                  Delete
+                </button>
+
               </div>
 
             </div>
+
           ))
         )}
 

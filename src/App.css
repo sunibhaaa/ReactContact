@@ -110,3 +110,34 @@ input {
   margin: 5px 0;
   color: #555;
 }
+
+.contact-buttons {
+  display: flex;
+  gap: 10px;
+}
+
+.edit-btn,
+.delete-btn {
+  padding: 8px 14px;
+  border: none;
+  border-radius: 6px;
+  color: white;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.edit-btn {
+  background: #1976d2;
+}
+
+.edit-btn:hover {
+  background: #125aa3;
+}
+
+.delete-btn {
+  background: #e53935;
+}
+
+.delete-btn:hover {
+  background: #c62828;
+}
